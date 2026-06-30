@@ -1,0 +1,269 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Project FIGMENT - Figment Audio Service",
+    "description": "Microservice for interacting with Spotify data (user profiles, followed artists, playlists). Built as a skill for Gemini Spark.",
+    "version": "2.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health Check",
+        "description": "Checks basic service health, configuration, and connectivity to GCP Secret Manager.",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/spotify/profile": {
+      "get": {
+        "summary": "Spotify Profile",
+        "description": "Retrieves the authenticated Spotify user profile.\n\nReturns details such as display name, email, product tier, country, and profile image URL.",
+        "operationId": "spotify_profile_v2_spotify_profile_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/spotify/followed-artists": {
+      "get": {
+        "summary": "Spotify Followed Artists",
+        "description": "Retrieves a list of artists followed by the authenticated user.",
+        "operationId": "spotify_followed_artists_v2_spotify_followed_artists_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "The maximum number of artists to return (max 50)",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "The maximum number of artists to return (max 50)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/spotify/playlists": {
+      "get": {
+        "summary": "Spotify Playlists",
+        "description": "Retrieves metadata for all playlists owned or followed by the authenticated user.",
+        "operationId": "spotify_playlists_v2_spotify_playlists_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "The maximum number of playlists to return (max 50)",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "The maximum number of playlists to return (max 50)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/spotify/login": {
+      "get": {
+        "summary": "Spotify Login",
+        "description": "Utility endpoint to initiate the Spotify OAuth2 flow.\nRedirects the user to Spotify's authorization page.",
+        "operationId": "spotify_login_v2_spotify_login_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/spotify/callback": {
+      "get": {
+        "summary": "Spotify Callback",
+        "description": "Utility callback endpoint for Spotify OAuth2 flow.\nExchanges the authorization code for an initial refresh token and prints it out.",
+        "operationId": "spotify_callback_v2_spotify_callback_get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The OAuth2 code returned from Spotify",
+              "title": "Code"
+            },
+            "description": "The OAuth2 code returned from Spotify"
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Error code returned from Spotify if auth failed",
+              "title": "Error"
+            },
+            "description": "Error code returned from Spotify if auth failed"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
